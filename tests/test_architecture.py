@@ -201,6 +201,7 @@ def verify_application_and_adapters_layers(root_dir: Path | None = None) -> list
         "aiokafka",
         "kafka",
         "redis",
+        "sklearn",
         "src.adapters",
         "src.infrastructure",
         "src.main",
