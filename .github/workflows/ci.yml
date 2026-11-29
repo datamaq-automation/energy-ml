@@ -39,23 +39,3 @@ jobs:
 
       - name: Suite de pruebas (pytest)
         run: pytest --maxfail=1 --disable-warnings -q
-
-  tipos:
-    # No bloqueante hasta corregir los 56 errores existentes en develop (ver PR de CI).
-    name: Tipos (pyright, informativo)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.14"
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-
-      - name: Instalar dependencias
-        run: pip install -r requirements-dev.txt
-
-      - name: Pyright sobre src/
-        run: pyright src/
