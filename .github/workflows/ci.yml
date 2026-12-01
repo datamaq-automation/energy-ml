@@ -1,0 +1,48 @@
+# .github/workflows/ci.yml — Batería de §5.5 de la spec (SSOT) en cada PR y push a develop/main.
+# Pyright (§5.5 punto 2) no corre aquí: hay errores de tipos existentes en develop que se
+# dejan como ejercicio pedagógico. Se agrega cuando `pyright src/` pase sin errores.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, arquitectura, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Linter y formato (ruff)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Guantelete de arquitectura (AST)
+        run: python tests/test_architecture.py
+
+      - name: Código muerto y sobreingeniería
+        run: python tests/test_clean_design.py --strict
+
+      - name: Descargar dataset UCI (medioambiente)
+        # Sin este paso, los tests de contrato con datos reales se saltean en CI.
+        run: |
+          python -c "from src.adapters.medioambiente.gateways.air_quality_uci_gateway import download_dataset; download_dataset()"
+
+      - name: Suite de pruebas (pytest)
+        run: pytest --maxfail=1 --disable-warnings -q -rs
