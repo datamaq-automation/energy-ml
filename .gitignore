@@ -22,7 +22,8 @@ htmlcov/
 *.sqlite3
 
 # Editores e IDEs
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .idea/
 *.swp
 *.swo

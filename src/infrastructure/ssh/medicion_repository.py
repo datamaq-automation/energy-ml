@@ -7,9 +7,18 @@ import time
 import unicodedata
 from datetime import datetime
 from pathlib import Path
+from typing import TypedDict
 
 from src.domain.cargas.entities import Medicion
 from src.infrastructure.settings.logger import logger
+
+
+class UltimaDescargaInfo(TypedDict):
+    """Metadatos de la última descarga desde el VPS (para métricas)."""
+
+    instante: str | None
+    duracion_segundos: float
+    filas_por_medidor: dict[str, int]
 
 
 class SshMedicionRepository:
@@ -247,7 +256,7 @@ class SshMedicionRepository:
         logger.info("%d mediciones dentro del rango [%s, %s)", len(mediciones), desde, hasta)
         return mediciones
 
-    def ultima_descarga_info(self) -> dict[str, object | None]:
+    def ultima_descarga_info(self) -> UltimaDescargaInfo:
         """Retorna metadatos de la última descarga (para métricas)."""
         return {
             "instante": self._ultima_descarga.isoformat() if self._ultima_descarga else None,

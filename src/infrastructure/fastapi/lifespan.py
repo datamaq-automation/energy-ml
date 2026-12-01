@@ -11,6 +11,7 @@ from src.infrastructure.settings.config import describir_nilm, get_settings
 from src.infrastructure.settings.logger import logger
 from src.infrastructure.sklearn.bayes_clasificador import BayesClasificador
 from src.infrastructure.sklearn.knn_clasificador import KNNClasificador
+from src.infrastructure.ssh.medicion_repository import SshMedicionRepository
 
 
 def cargar_modelos(modelos_dir: Path | str) -> dict[str, Any]:
@@ -57,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         try:
             repo = get_mediciones(settings)
-            if hasattr(repo, "sincronizar"):
+            if isinstance(repo, SshMedicionRepository):
                 repo.sincronizar()
             logger.info("✅ Mediciones del VPS sincronizadas al startup")
         except RuntimeError as e:
