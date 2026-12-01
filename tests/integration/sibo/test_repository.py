@@ -1,4 +1,4 @@
-"""tests/sibo/test_repository.py — Pruebas de los adaptadores SQLite y la semilla nutricional."""
+"""tests/integration/sibo/test_repository.py — Pruebas de los adaptadores SQLite y la semilla nutricional."""
 
 from __future__ import annotations
 
@@ -13,14 +13,7 @@ from src.infrastructure.sibo.database import BaseDatos
 from src.infrastructure.sibo.ml.entrenamiento import cargar_muestras
 from src.infrastructure.sibo.seed import sembrar_si_vacio
 
-RUTA_SEMILLA = (
-    Path(__file__).resolve().parents[2]
-    / "src"
-    / "infrastructure"
-    / "sibo"
-    / "data"
-    / "alimentos.csv"
-)
+RUTA_SEMILLA = Path(__file__).resolve().parents[3] / "data" / "alimentos.csv"
 
 
 def _base_datos(tmp_path: Path) -> BaseDatos:

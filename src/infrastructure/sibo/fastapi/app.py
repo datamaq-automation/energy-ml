@@ -21,9 +21,10 @@ from src.infrastructure.sibo.ml.modelo_hibrido import ModeloGasesHibrido
 from src.infrastructure.sibo.seed import sembrar_si_vacio
 
 RAIZ = Path(__file__).resolve().parents[1]
+RAIZ_REPO = Path(__file__).resolve().parents[4]
 DIRECTORIO_WEB = RAIZ / "web"
-RUTA_SEMILLA = RAIZ / "data" / "alimentos.csv"
-RUTA_DB = RAIZ / "data" / "sibo.db"
+RUTA_SEMILLA = RAIZ_REPO / "data" / "alimentos.csv"
+RUTA_DB = RAIZ_REPO / "data" / "sibo.db"
 PREFIJO_API = "/api/sibo"
 
 

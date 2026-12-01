@@ -1,4 +1,4 @@
-"""tests/sibo/test_modelo.py — Pruebas del modelo híbrido con etiquetas reales."""
+"""tests/unit/sibo/test_modelo.py — Pruebas del modelo híbrido con etiquetas reales."""
 
 from __future__ import annotations
 

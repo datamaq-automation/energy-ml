@@ -14,7 +14,7 @@ de alimentos desinflamatorios.
 
 ## Qué incluye
 
-- **Base nutricional semilla** (`src/infrastructure/sibo/data/alimentos.csv`): 57 alimentos
+- **Base nutricional semilla** (`data/alimentos.csv`): 57 alimentos
   con macros, fibra, categoría FODMAP y scores de potencial inflamatorio/desinflamatorio.
   Es un punto de partida editable, no una tabla clínica validada.
 - **Registro de comidas** (alimento, porción, fecha/hora, síntomas y notas) y su
@@ -28,6 +28,9 @@ de alimentos desinflamatorios.
 ## Arquitectura
 
 ```
+data/
+└── alimentos.csv                    Dataset semilla (desacoplado del código)
+
 src/
 ├── domain/sibo/                     Entidades, puertos, eventos y reglas puras
 ├── application/sibo/                DTOs, mappers y casos de uso
@@ -40,7 +43,6 @@ src/
     ├── seed.py                      Carga del dataset semilla
     ├── ml/                          Features, entrenamiento y modelo híbrido (sklearn)
     ├── fastapi/                     Routers y composición de la app
-    ├── data/alimentos.csv           Dataset semilla
     └── web/                         Interfaz de usuario
 ```
 
@@ -57,7 +59,7 @@ Desde la raíz del repositorio:
 ./run.sh sibo             # http://localhost:8001
 ```
 
-La base SQLite se crea en `src/infrastructure/sibo/data/sibo.db` (ignorada por git). Las
+La base SQLite se crea en `data/sibo.db` (ignorada por git). Las
 columnas `sintomas_2h` y `fecha_sintomas_2h` se migran automáticamente si la base ya existía.
 
 ## API
@@ -122,7 +124,7 @@ Las etiquetas autoinformadas se descartan si no cumplen la ventana temporal.
 ## Pruebas
 
 ```bash
-./run.sh test -q tests/sibo
+./run.sh test -q tests/unit/sibo tests/integration/sibo tests/e2e/sibo
 .venv/bin/python tests/test_estructura_canonica.py
 .venv/bin/python tests/test_architecture.py
 .venv/bin/python tests/test_clean_design.py --strict
