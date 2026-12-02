@@ -67,7 +67,9 @@ class BayesClasificador:
         x = np.array([telemetria.rasgos])
         clase_predicha = str(self._modelo.predict(x)[0])
         probas_arr = self._modelo.predict_proba(x)[0]
-        clases_modelo = [str(c) for c in self._modelo.classes_]
+        # classes_ existe tras fit(); pyright infiere None desde los stubs de sklearn,
+        # así que se normaliza con np.asarray (sin cambio en runtime).
+        clases_modelo = [str(c) for c in np.asarray(self._modelo.classes_)]
 
         probabilidades: dict[str, float] = {
             c: round(float(p), 4) for c, p in zip(clases_modelo, probas_arr, strict=False)
