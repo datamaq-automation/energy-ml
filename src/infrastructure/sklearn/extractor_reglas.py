@@ -31,9 +31,8 @@ class ExtractorReglas:
                 soporte = int(self._tree.n_node_samples[node_id])
 
                 if condiciones:
-                    confianza_numerador = valores[
-                        self._modelo.classes_.tolist().index(clase_predicha)
-                    ]
+                    clases = [str(c) for c in self._modelo.classes_]
+                    confianza_numerador = valores[clases.index(clase_predicha)]
                     confianza = float(confianza_numerador / soporte) if soporte > 0 else 0.0
 
                     regla = Regla(
