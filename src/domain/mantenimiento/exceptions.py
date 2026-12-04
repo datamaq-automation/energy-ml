@@ -16,3 +16,7 @@ class FugaDeDatosError(ErrorMantenimiento):
     def __init__(self, columnas: list[str]) -> None:
         self.columnas = columnas
         super().__init__(f"Data leakage detectado: las columnas {columnas} están prohibidas en X.")
+
+
+class SinResultadosError(ErrorMantenimiento):
+    """Se pidió un resultado de una tarea que todavía no se ejecutó."""

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -12,20 +11,11 @@ from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 from src.domain.mantenimiento.services import validate_no_data_leakage
-from src.domain.mantenimiento.value_objects import NUMERIC_FEATURES, TARGET_COLUMN
+from src.domain.mantenimiento.value_objects import NUMERIC_FEATURES, TARGET_COLUMN, KMetrics
 from src.infrastructure.sklearn.mantenimiento_datos import RANDOM_STATE
 
 K_RANGE: tuple[int, ...] = (2, 3, 4, 5, 6)
 N_INIT: int = 10
-
-
-@dataclass(frozen=True)
-class KMetrics:
-    """Inercia (para el codo) y silueta de un valor de k."""
-
-    k: int
-    inertia: float
-    silhouette: float
 
 
 def scale_telemetry(data: pd.DataFrame) -> np.ndarray:

@@ -41,3 +41,47 @@ class ErrorCosts:
 
 
 DEFAULT_COSTS: ErrorCosts = ErrorCosts(false_negative=100.0, false_positive=10.0)
+
+
+@dataclass(frozen=True)
+class KMetrics:
+    """Inercia (para el codo) y silueta de un valor de k."""
+
+    k: int
+    inertia: float
+    silhouette: float
+
+
+@dataclass(frozen=True)
+class ClusterProfile:
+    """Tamaño, tasa de fallas y promedio de telemetría de un grupo de máquinas."""
+
+    cluster_id: int
+    size: int
+    failure_rate: float
+    means: dict[str, float]
+
+
+@dataclass(frozen=True)
+class ModelMetrics:
+    """Métricas sobre la clase 'falla' (1) y la matriz de confusión."""
+
+    accuracy: float
+    precision: float
+    recall: float
+    f1: float
+    true_negatives: int
+    false_positives: int
+    false_negatives: int
+    true_positives: int
+
+
+@dataclass(frozen=True)
+class CostResult:
+    """Costo con el umbral 0,5 y con el umbral que minimiza el costo total."""
+
+    cost_at_default: float
+    best_threshold: float | None
+    best_cost: float
+    false_negatives: int
+    false_positives: int

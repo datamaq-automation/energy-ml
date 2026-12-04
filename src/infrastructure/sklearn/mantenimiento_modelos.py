@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
@@ -19,22 +17,12 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.domain.mantenimiento.value_objects import CATEGORICAL_FEATURES, NUMERIC_FEATURES
+from src.domain.mantenimiento.value_objects import (
+    CATEGORICAL_FEATURES,
+    NUMERIC_FEATURES,
+    ModelMetrics,
+)
 from src.infrastructure.sklearn.mantenimiento_datos import RANDOM_STATE
-
-
-@dataclass(frozen=True)
-class ModelMetrics:
-    """Métricas sobre la clase 'falla' (1) y la matriz de confusión."""
-
-    accuracy: float
-    precision: float
-    recall: float
-    f1: float
-    true_negatives: int
-    false_positives: int
-    false_negatives: int
-    true_positives: int
 
 
 def build_preprocessor() -> ColumnTransformer:

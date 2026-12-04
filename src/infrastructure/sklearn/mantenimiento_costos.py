@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 
 from src.domain.mantenimiento.services import total_cost
-from src.domain.mantenimiento.value_objects import DEFAULT_COSTS, ErrorCosts
+from src.domain.mantenimiento.value_objects import DEFAULT_COSTS, CostResult, ErrorCosts
 from src.infrastructure.sklearn.mantenimiento_modelos import (
     build_forest,
     build_logistic,
@@ -17,17 +16,6 @@ from src.infrastructure.sklearn.mantenimiento_modelos import (
 
 DEFAULT_THRESHOLD: float = 0.5
 THRESHOLD_GRID: tuple[float, ...] = tuple(float(t) for t in np.arange(1, 100) / 100)
-
-
-@dataclass(frozen=True)
-class CostResult:
-    """Costo con el umbral 0,5 y con el umbral que minimiza el costo total."""
-
-    cost_at_default: float
-    best_threshold: float | None
-    best_cost: float
-    false_negatives: int
-    false_positives: int
 
 
 def count_errors(
