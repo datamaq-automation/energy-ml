@@ -11,11 +11,8 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
-from src.domain.mantenimiento.models import (
-    NUMERIC_FEATURES,
-    TARGET_COLUMN,
-    validate_no_data_leakage,
-)
+from src.domain.mantenimiento.services import validate_no_data_leakage
+from src.domain.mantenimiento.value_objects import NUMERIC_FEATURES, TARGET_COLUMN
 from src.infrastructure.sklearn.mantenimiento_datos import RANDOM_STATE
 
 K_RANGE: tuple[int, ...] = (2, 3, 4, 5, 6)

@@ -7,11 +7,11 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.domain.mantenimiento.models import (
+from src.domain.mantenimiento.services import validate_no_data_leakage
+from src.domain.mantenimiento.value_objects import (
     CATEGORICAL_FEATURES,
     NUMERIC_FEATURES,
     TARGET_COLUMN,
-    validate_no_data_leakage,
 )
 
 DEFAULT_CSV_PATH: Path = Path("datos/mantenimiento/ai4i2020.csv")

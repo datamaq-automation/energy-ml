@@ -8,7 +8,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from src.domain.mantenimiento.costos import DEFAULT_COSTS, ErrorCosts, total_cost
+from src.domain.mantenimiento.services import total_cost
+from src.domain.mantenimiento.value_objects import DEFAULT_COSTS, ErrorCosts
 from src.infrastructure.sklearn.mantenimiento_modelos import (
     build_forest,
     build_logistic,

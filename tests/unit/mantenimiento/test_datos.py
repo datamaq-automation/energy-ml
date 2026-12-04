@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.domain.mantenimiento.models import FORBIDDEN_COLUMNS
+from src.domain.mantenimiento.value_objects import FORBIDDEN_COLUMNS
 from src.infrastructure.sklearn.mantenimiento_datos import (
     split_features_target,
     split_train_test,

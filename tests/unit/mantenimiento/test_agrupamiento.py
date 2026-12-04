@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.domain.mantenimiento.models import NUMERIC_FEATURES
+from src.domain.mantenimiento.value_objects import NUMERIC_FEATURES
 from src.infrastructure.sklearn.mantenimiento_agrupamiento import (
     K_RANGE,
     best_k_by_silhouette,

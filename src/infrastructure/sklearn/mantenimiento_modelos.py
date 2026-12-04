@@ -19,7 +19,7 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from src.domain.mantenimiento.models import CATEGORICAL_FEATURES, NUMERIC_FEATURES
+from src.domain.mantenimiento.value_objects import CATEGORICAL_FEATURES, NUMERIC_FEATURES
 from src.infrastructure.sklearn.mantenimiento_datos import RANDOM_STATE
 
 

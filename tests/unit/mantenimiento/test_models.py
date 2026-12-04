@@ -2,11 +2,11 @@
 
 import pytest
 
-from src.domain.mantenimiento.models import (
+from src.domain.mantenimiento.services import validate_no_data_leakage
+from src.domain.mantenimiento.value_objects import (
     CATEGORICAL_FEATURES,
     FORBIDDEN_COLUMNS,
     NUMERIC_FEATURES,
-    validate_no_data_leakage,
 )
 
 
