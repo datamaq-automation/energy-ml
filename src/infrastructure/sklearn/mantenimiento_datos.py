@@ -1,8 +1,6 @@
-"""src/infrastructure/sklearn/mantenimiento_datos.py — Carga del CSV AI4I 2020 y split estratificado para mantenimiento."""
+"""src/infrastructure/sklearn/mantenimiento_datos.py — Separación de X/y y split estratificado para mantenimiento."""
 
 from __future__ import annotations
-
-from pathlib import Path
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -14,15 +12,9 @@ from src.domain.mantenimiento.value_objects import (
     TARGET_COLUMN,
 )
 
-DEFAULT_CSV_PATH: Path = Path("datos/mantenimiento/ai4i2020.csv")
 RANDOM_STATE: int = 42
 TEST_SIZE: float = 0.2
 FEATURE_COLUMNS: tuple[str, ...] = (*CATEGORICAL_FEATURES, *NUMERIC_FEATURES)
-
-
-def load_dataset(csv_path: Path = DEFAULT_CSV_PATH) -> pd.DataFrame:
-    """Lee el CSV crudo de AI4I 2020."""
-    return pd.read_csv(csv_path)
 
 
 def split_features_target(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:

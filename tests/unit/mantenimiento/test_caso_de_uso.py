@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import pytest
 from pydantic import ValidationError
 
+from src.adapters.mantenimiento.controllers.fallas_controller import FallasController
+from src.adapters.mantenimiento.presenters.fallas_presenter import FallasPresenter
 from src.application.mantenimiento.dtos.analizar_fallas_request import AnalizarFallasRequest
 from src.application.mantenimiento.use_cases.analizar_fallas import AnalizarFallasUseCase
 from src.domain.mantenimiento.repositories import ModeladorFallas, RepositorioMaquinas
@@ -72,3 +76,12 @@ def test_caso_de_uso_corre_las_tres_tareas_en_orden() -> None:
 def test_request_rechaza_id_vacio() -> None:
     with pytest.raises(ValidationError):
         AnalizarFallasRequest(id_informe="")
+
+
+def test_controlador_arma_el_request_y_presenta() -> None:
+    controlador = FallasController(
+        AnalizarFallasUseCase(RepositorioFalso(), ModeladorFalso()), FallasPresenter()
+    )
+    respuesta, lineas = controlador.analizar(3, 100.0, 10.0, "salida", datetime(2026, 12, 4, 9, 0))
+    assert respuesta.id_informe == "fallas-20261204T090000"
+    assert "Mejor modelo: forest" in lineas

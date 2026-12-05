@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src.infrastructure.sklearn.mantenimiento_descarga import download_dataset
+from src.adapters.mantenimiento.gateways.maquinas_csv_gateway import download_dataset
 
 
 def test_download_extracts_the_csv(tmp_path: Path) -> None:
