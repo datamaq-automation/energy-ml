@@ -51,7 +51,6 @@ CONTEXTOS_PENDIENTES: dict[str, str] = {
 }
 CODIGO_FUERA_DE_SRC_PENDIENTE: dict[str, str] = {
     "educacion": "lo lleva a src/ el PR #26 (issue #5)",
-    "ventas": "lo lleva a src/ el PR #23 (issue #2)",
 }
 
 
