@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from src.domain.ventas.modelos import (
-    PISTAS,
-    Pronosticos,
+from src.domain.ventas.services import (
     calcular_mae,
     calcular_rmse,
     errores_por_grupo,
     errores_por_metodo,
     validar_sin_fuga,
 )
+from src.domain.ventas.value_objects import PISTAS, Pronosticos
 
 
 def _pronosticos() -> Pronosticos:

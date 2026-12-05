@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.adapters.ventas.controlador import ControladorVentas
-from src.application.ventas.use_cases import AgruparSeriesUseCase, PronosticarDemandaUseCase
+from src.adapters.ventas.controllers.ventas_controller import VentasController
+from src.adapters.ventas.gateways.ventas_csv_gateway import VentasCsvGateway
+from src.adapters.ventas.presenters.ventas_presenter import VentasPresenter
+from src.application.ventas.use_cases.analizar_ventas import AnalizarVentasUseCase
 from src.infrastructure.cli.analizar_ventas import main as cli_main
-from src.infrastructure.csv.venta_repository import CsvVentaRepository
 from src.infrastructure.sklearn.ventas_agrupador import KMeansAgrupadorVentas, armar_fichas
 from src.infrastructure.sklearn.ventas_pronosticador import (
     SklearnPronosticadorVentas,
@@ -38,24 +40,26 @@ def _crear_csv(ruta: Path) -> Path:
     return ruta
 
 
-def _controlador(csv: Path) -> ControladorVentas:
-    fuente = CsvVentaRepository(csv)
-    return ControladorVentas(
-        AgruparSeriesUseCase(fuente, KMeansAgrupadorVentas()),
-        PronosticarDemandaUseCase(fuente, SklearnPronosticadorVentas(arboles=20)),
+def _controlador(csv: Path) -> VentasController:
+    caso_de_uso = AnalizarVentasUseCase(
+        VentasCsvGateway(csv), KMeansAgrupadorVentas(), SklearnPronosticadorVentas(arboles=20)
     )
+    return VentasController(caso_de_uso, VentasPresenter())
+
+
+AHORA = datetime(2026, 12, 5, 10, 0, 0)
 
 
 def test_csv_sin_columnas_falla(tmp_path: Path) -> None:
     ruta = tmp_path / "malo.csv"
     pd.DataFrame({"date": ["2017-01-01"], "sales": [1]}).to_csv(ruta, index=False)
     with pytest.raises(ValueError, match="faltan las columnas"):
-        CsvVentaRepository(ruta).leer()
+        VentasCsvGateway(ruta).cargar()
 
 
 def test_fichas_y_pistas_sin_fuga(tmp_path: Path) -> None:
     """Las pistas 'ayer' y 'semana_pasada' miran solo días anteriores de la misma serie."""
-    ventas = CsvVentaRepository(_crear_csv(tmp_path / "v.csv")).leer()
+    ventas = VentasCsvGateway(_crear_csv(tmp_path / "v.csv")).cargar()
     fichas = armar_fichas(ventas)
     assert len(fichas) == 12
     assert list(fichas.columns) == ["mean", "std", "lun", "mar", "mie", "jue", "vie", "sab", "dom"]
@@ -69,26 +73,28 @@ def test_fichas_y_pistas_sin_fuga(tmp_path: Path) -> None:
 
 def test_k_fuera_de_rango_falla(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="no está entre"):
-        _controlador(_crear_csv(tmp_path / "v.csv")).analizar(k_elegido=9)
+        _controlador(_crear_csv(tmp_path / "v.csv")).analizar(k_elegido=9, ahora=AHORA)
 
 
 def test_tareas_a_b_c(tmp_path: Path) -> None:
     """A: grupos para todas las series; B: el examen es solo 2017; C: error por grupo."""
-    reporte = _controlador(_crear_csv(tmp_path / "v.csv")).analizar(k_elegido=2)
+    respuesta, lineas = _controlador(_crear_csv(tmp_path / "v.csv")).analizar(
+        k_elegido=2, ahora=AHORA
+    )
 
-    agrupamiento = reporte.agrupamiento
-    assert [m.k for m in agrupamiento.metricas] == [2, 3, 4, 5, 6]
-    assert sum(p.cantidad_series for p in agrupamiento.perfiles) == 12
-    assert len(agrupamiento.grupo_por_serie) == 12
+    assert respuesta.id_informe == "ventas-20261205T100000"
+    assert [m.k for m in respuesta.metricas] == [2, 3, 4, 5, 6]
+    assert sum(p.cantidad_series for p in respuesta.perfiles) == 12
+    assert len(respuesta.grupo_por_serie) == 12
 
-    pronostico = reporte.pronostico
-    assert min(pronostico.pronosticos.fechas) == "2017-01-01"
-    assert len(pronostico.pronosticos.reales) == 12 * 90
-    errores = {e.metodo: e.mae for e in pronostico.por_metodo}
+    assert min(respuesta.pronosticos.fechas) == "2017-01-01"
+    assert len(respuesta.pronosticos.reales) == 12 * 90
+    errores = {e.metodo: e.mae for e in respuesta.por_metodo}
     assert set(errores) == {"ayer", "lineal", "bosque"}
     assert errores["lineal"] < errores["ayer"]
-    assert len(pronostico.por_grupo) == 2 * 3
-    assert any("Bosque aleatorio" in r for r in reporte.renglones)
+    assert len(respuesta.por_grupo) == 2 * 3
+    assert any("Bosque aleatorio" in linea for linea in lineas)
+    assert len(respuesta.eventos) == 3
 
 
 def test_cli_guarda_graficos(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

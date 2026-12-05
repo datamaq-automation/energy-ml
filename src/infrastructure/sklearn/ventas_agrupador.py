@@ -7,7 +7,7 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
-from src.domain.ventas.modelos import Agrupamiento, MetricaGrupos, PerfilGrupo
+from src.domain.ventas.value_objects import Agrupamiento, MetricaGrupos, PerfilGrupo
 
 DIAS: dict[int, str] = {0: "lun", 1: "mar", 2: "mie", 3: "jue", 4: "vie", 5: "sab", 6: "dom"}
 

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 
-from src.adapters.ventas.controlador import ControladorVentas
-from src.application.ventas.use_cases import AgruparSeriesUseCase, PronosticarDemandaUseCase
-from src.domain.ventas.modelos import K_ELEGIDO
-from src.infrastructure.csv.venta_repository import CsvVentaRepository
+from src.adapters.ventas.controllers.ventas_controller import VentasController
+from src.adapters.ventas.gateways.ventas_csv_gateway import VentasCsvGateway
+from src.adapters.ventas.presenters.ventas_presenter import VentasPresenter
+from src.application.ventas.use_cases.analizar_ventas import AnalizarVentasUseCase
+from src.domain.ventas.value_objects import K_ELEGIDO
 from src.infrastructure.graficos.ventas import guardar_codo_silueta, guardar_real_vs_pronostico
 from src.infrastructure.settings.logger import logger
 from src.infrastructure.sklearn.ventas_agrupador import KMeansAgrupadorVentas
@@ -32,19 +34,23 @@ def main() -> None:
         logger.error("No se encontró el dataset en %s (ver issue #2 para descargarlo).", args.csv)
         return
 
-    fuente = CsvVentaRepository(args.csv)
-    controlador = ControladorVentas(
-        AgruparSeriesUseCase(fuente, KMeansAgrupadorVentas()),
-        PronosticarDemandaUseCase(fuente, SklearnPronosticadorVentas(arboles=args.arboles)),
+    logger.info("Cargando ventas desde %s...", args.csv)
+    controlador = VentasController(
+        AnalizarVentasUseCase(
+            VentasCsvGateway(args.csv),
+            KMeansAgrupadorVentas(),
+            SklearnPronosticadorVentas(arboles=args.arboles),
+        ),
+        VentasPresenter(),
     )
-    reporte = controlador.analizar(k_elegido=args.k)
-    for renglon in reporte.renglones:
-        logger.info(renglon)
+    respuesta, lineas = controlador.analizar(k_elegido=args.k, ahora=datetime.now())
+    for linea in lineas:
+        logger.info("%s", linea)
 
     codo = args.output_dir / "ventas_codo_silueta.png"
-    guardar_codo_silueta(reporte.agrupamiento.metricas, codo)
+    guardar_codo_silueta(respuesta.metricas, codo)
     real = args.output_dir / "ventas_real_vs_pronostico.png"
-    guardar_real_vs_pronostico(reporte.pronostico.pronosticos, real)
+    guardar_real_vs_pronostico(respuesta.pronosticos, real)
     logger.info("Gráficos guardados en %s y %s", codo, real)
 
 

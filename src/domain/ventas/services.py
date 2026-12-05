@@ -1,94 +1,35 @@
-"""src/domain/ventas/modelos.py — Reglas del pronóstico de ventas: pistas, corte temporal y errores."""
+"""src/domain/ventas/services.py — Reglas puras: sin fuga de datos, k válido y errores MAE/RMSE."""
 
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
 
-COLUMNAS_VENTAS: tuple[str, ...] = ("date", "store", "item", "sales")
-OBJETIVO: str = "sales"
-
-# Pistas del pronóstico: solo información que ya se conoce el día anterior.
-PISTAS: tuple[str, ...] = ("ayer", "semana_pasada", "dia", "mes")
-COLUMNAS_PROHIBIDAS: tuple[str, ...] = (OBJETIVO,)
-
-# Split temporal: se aprende con 2013-2016 y se evalúa con 2017.
-FECHA_CORTE: str = "2017-01-01"
-
-VALORES_K: tuple[int, ...] = (2, 3, 4, 5, 6)
-K_ELEGIDO: int = 3
-
-METODOS: tuple[str, ...] = ("ayer", "lineal", "bosque")
-
-Serie = tuple[int, int]  # (tienda, producto)
-
-
-@dataclass(frozen=True)
-class MetricaGrupos:
-    """Inercia (codo) y silueta de K-means para una cantidad de grupos k."""
-
-    k: int
-    inercia: float
-    silueta: float
-
-
-@dataclass(frozen=True)
-class PerfilGrupo:
-    """Resumen de un grupo de series: cuántas son y cuánto venden por día."""
-
-    grupo: int
-    cantidad_series: int
-    venta_media: float
-
-
-@dataclass(frozen=True)
-class Agrupamiento:
-    """Resultado de la Tarea A: métricas por k, perfiles y grupo de cada serie."""
-
-    metricas: tuple[MetricaGrupos, ...]
-    perfiles: tuple[PerfilGrupo, ...]
-    grupo_por_serie: dict[Serie, int]
-
-
-@dataclass(frozen=True)
-class Pronosticos:
-    """Ventas reales del examen y el pronóstico de cada método, fila por fila."""
-
-    series: tuple[Serie, ...]
-    fechas: tuple[str, ...]
-    reales: tuple[float, ...]
-    por_metodo: dict[str, tuple[float, ...]]
-
-
-@dataclass(frozen=True)
-class ErrorMetodo:
-    """Error de un método en el examen (Tarea B)."""
-
-    metodo: str
-    mae: float
-    rmse: float
-
-
-@dataclass(frozen=True)
-class ErrorGrupo:
-    """Error de un método dentro de un grupo de series (Tarea C)."""
-
-    grupo: int
-    metodo: str
-    mae: float
-    venta_media: float
-
-    @property
-    def error_relativo(self) -> float:
-        """MAE dividido la venta media del grupo (0.10 = se equivoca un 10%)."""
-        return self.mae / self.venta_media if self.venta_media else 0.0
+from src.domain.ventas.exceptions import (
+    FugaDeDatosError,
+    KFueraDeRangoError,
+    LargosInvalidosError,
+    SinResultadosError,
+)
+from src.domain.ventas.value_objects import (
+    COLUMNAS_PROHIBIDAS,
+    ErrorGrupo,
+    ErrorMetodo,
+    Pronosticos,
+    Serie,
+)
 
 
 def validar_sin_fuga(pistas: tuple[str, ...] | list[str]) -> None:
     """Falla si alguna pista usa la venta del mismo día que se quiere pronosticar."""
     filtradas = [p for p in pistas if p in COLUMNAS_PROHIBIDAS]
     if filtradas:
-        raise ValueError(f"Fuga de datos: las pistas {filtradas} no se conocen al pronosticar.")
+        raise FugaDeDatosError(filtradas)
+
+
+def validar_k(k_elegido: int, valores_k: tuple[int, ...]) -> None:
+    """Falla si el k elegido no está entre los que se evalúan con codo y silueta."""
+    if k_elegido not in valores_k:
+        raise KFueraDeRangoError(k_elegido, valores_k)
 
 
 def calcular_mae(reales: tuple[float, ...], predichos: tuple[float, ...]) -> float:
@@ -107,7 +48,7 @@ def calcular_rmse(reales: tuple[float, ...], predichos: tuple[float, ...]) -> fl
 def _validar_largos(reales: tuple[float, ...], predichos: tuple[float, ...]) -> None:
     """Exige dos listas no vacías y del mismo largo."""
     if not reales or len(reales) != len(predichos):
-        raise ValueError("Se necesitan reales y predichos no vacíos y del mismo largo.")
+        raise LargosInvalidosError("Se necesitan reales y predichos no vacíos y del mismo largo.")
 
 
 def errores_por_metodo(pronosticos: Pronosticos) -> list[ErrorMetodo]:
@@ -144,3 +85,10 @@ def errores_por_grupo(
                 )
             )
     return errores
+
+
+def elegir_mejor_metodo(errores: list[ErrorMetodo]) -> ErrorMetodo:
+    """Método con menor MAE en todo el examen (ante empate, el primero listado)."""
+    if not errores:
+        raise SinResultadosError("No hay errores por método para comparar.")
+    return min(errores, key=lambda error: error.mae)

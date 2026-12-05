@@ -9,10 +9,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from src.domain.ventas.modelos import MetricaGrupos, Pronosticos, Serie  # noqa: E402
+from src.application.ventas.dtos.analizar_ventas_response import (  # noqa: E402
+    MetricaGruposDTO,
+    PronosticosDTO,
+)
+from src.domain.ventas.value_objects import Serie  # noqa: E402
 
 
-def guardar_codo_silueta(metricas: tuple[MetricaGrupos, ...], ruta: Path) -> None:
+def guardar_codo_silueta(metricas: list[MetricaGruposDTO], ruta: Path) -> None:
     """Dos gráficos lado a lado para elegir k: inercia (codo) y silueta."""
     ks = [m.k for m in metricas]
     fig, (izq, der) = plt.subplots(1, 2, figsize=(10, 4))
@@ -28,7 +32,7 @@ def guardar_codo_silueta(metricas: tuple[MetricaGrupos, ...], ruta: Path) -> Non
 
 
 def guardar_real_vs_pronostico(
-    pronosticos: Pronosticos, ruta: Path, serie: Serie = (1, 1), dias: int = 90
+    pronosticos: PronosticosDTO, ruta: Path, serie: Serie = (1, 1), dias: int = 90
 ) -> None:
     """Ventas reales contra el pronóstico del bosque para una serie, los primeros días del examen."""
     filas = [f for f, s in enumerate(pronosticos.series) if s == serie][:dias]

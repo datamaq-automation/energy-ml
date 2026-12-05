@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 
-from src.domain.ventas.modelos import Pronosticos
+from src.domain.ventas.value_objects import Pronosticos
 
 
 def agregar_pistas(ventas: pd.DataFrame) -> pd.DataFrame:
