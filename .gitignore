@@ -59,3 +59,7 @@ datos/*
 !datos/marketing/
 datos/marketing/*
 !datos/marketing/README.md
+
+# Datos crudos descargables de marketing (UCI 222)
+datos/marketing/bank-full.csv
+datos/marketing/*.zip
