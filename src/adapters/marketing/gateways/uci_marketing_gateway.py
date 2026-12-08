@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import csv
 import io
-import logging
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -12,7 +11,6 @@ from pathlib import Path
 from src.domain.marketing.exceptions import DatasetNotFoundError
 
 UCI_BANK_MARKETING_ZIP_URL = "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip"
-logger = logging.getLogger(__name__)
 
 
 def _extract_bank_full_from_zip(zip_bytes: bytes, target_path: Path) -> None:
@@ -45,14 +43,9 @@ class UciMarketingGateway:
         if not download_if_missing:
             raise DatasetNotFoundError(csv_path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        logger.info(
-            "Descargando Bank Marketing (UCI 222) desde %s",
-            UCI_BANK_MARKETING_ZIP_URL,
-        )
         with urllib.request.urlopen(UCI_BANK_MARKETING_ZIP_URL, timeout=60) as resp:
             zip_bytes = resp.read()
         _extract_bank_full_from_zip(zip_bytes, target)
-        logger.info("Dataset guardado en %s", target)
         return str(target)
 
     def load_raw_records(self, csv_path: str) -> list[dict[str, str]]:
