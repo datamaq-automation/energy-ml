@@ -48,3 +48,18 @@ data/prod-cache/*
 # Datos de logística (DataCo Smart Supply Chain Dataset)
 datos/logistica/*.csv
 !datos/logistica/.gitkeep
+
+# Dataset Bank Marketing (UCI 222)
+!datos/marketing/README.md
+datos/marketing/*.csv
+
+# Dataset Bank Marketing (UCI 222): permitir solo README.md, ignorar CSVs
+!datos/
+datos/*
+!datos/marketing/
+datos/marketing/*
+!datos/marketing/README.md
+
+# Datos crudos descargables de marketing (UCI 222)
+datos/marketing/bank-full.csv
+datos/marketing/*.zip
