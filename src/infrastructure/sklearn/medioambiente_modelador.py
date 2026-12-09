@@ -13,6 +13,7 @@ import pandas as pd
 from src.domain.medioambiente.value_objects import (
     CambioDistribucion,
     DiagnosticoK,
+    EstrategiaCV,
     MatrizConfusion,
     MetricasModelo,
     Particion,
@@ -82,8 +83,11 @@ class ModeladorEpisodiosSklearn:
     def evaluar(self, datos: pd.DataFrame, particion: Particion) -> list[MetricasModelo]:
         """Entrena con train y mide sobre test, con matriz de confusión por modelo."""
         separar = split_temporal if particion is Particion.TEMPORAL else split_aleatorio
+        estrategia_cv = (
+            EstrategiaCV.TEMPORAL if particion is Particion.TEMPORAL else EstrategiaCV.ESTRATIFICADA
+        )
         train, test = separar(datos)
-        tabla, predicciones = predecir_particion(train, test)
+        tabla, predicciones = predecir_particion(train, test, estrategia_cv=estrategia_cv)
         _, y_test = separar_xy(test)
         metricas: list[MetricasModelo] = []
         for fila in tabla.to_dict("records"):
