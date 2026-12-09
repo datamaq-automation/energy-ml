@@ -36,6 +36,7 @@ datos/
 data/output/*
 !data/output/.gitkeep
 !data/output/logistica_*.png
+!data/output/salud_*.png
 
 # Modelos serializados (joblib)
 data/models/*
