@@ -11,11 +11,17 @@ from src.adapters.medioambiente.presenters.episodios_co_presenter import Episodi
 from src.application.medioambiente.use_cases.analizar_episodios_co import (
     AnalizarEpisodiosCOUseCase,
 )
-from src.domain.medioambiente.exceptions import FugaDeDatosError, SinDiagnosticosError
+from src.domain.medioambiente.exceptions import (
+    FugaDeDatosError,
+    PliegoSinClasesSuficientesError,
+    SinDiagnosticosError,
+)
 from src.domain.medioambiente.repositories import ModeladorEpisodios, RepositorioCalidadAire
 from src.domain.medioambiente.services import (
+    calcular_gap_lags,
     elegir_mejor_k,
     elegir_mejor_modelo,
+    validar_pliegues_cv,
     verificar_sin_fuga,
 )
 from src.domain.medioambiente.value_objects import (
@@ -104,3 +110,10 @@ def test_reglas_de_dominio() -> None:
         MetricasModelo("segundo", Particion.TEMPORAL, 0.9, 0.5, 0.5, 0.5, MATRIZ),
     ]
     assert elegir_mejor_modelo(empate).modelo == "primero"
+    assert calcular_gap_lags(2) == 2
+    assert calcular_gap_lags(-1) == 0
+    validar_pliegues_cv([(20, 5, 10, 3), (30, 8, 10, 2)], min_positivos=1)
+    with pytest.raises(PliegoSinClasesSuficientesError):
+        validar_pliegues_cv([(20, 0, 10, 3)], min_positivos=1)
+    with pytest.raises(PliegoSinClasesSuficientesError):
+        validar_pliegues_cv([(20, 5, 10, 10)], min_positivos=1)

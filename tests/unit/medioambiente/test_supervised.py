@@ -3,13 +3,20 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.model_selection import StratifiedKFold, TimeSeriesSplit
 
 from src.adapters.medioambiente.gateways.air_quality_uci_gateway import (
     CSV_FILENAME,
     DEFAULT_DATA_DIR,
     load_air_quality,
 )
-from src.domain.medioambiente.value_objects import COLUMNA_ETIQUETA, COLUMNAS_FEATURES
+from src.domain.medioambiente.exceptions import PliegoSinClasesSuficientesError
+from src.domain.medioambiente.value_objects import (
+    COLUMNA_ETIQUETA,
+    COLUMNAS_FEATURES,
+    MAX_LAG_HORAS,
+    EstrategiaCV,
+)
 from src.infrastructure.sklearn.medioambiente_preparacion import (
     construir_etiqueta,
     construir_features,
@@ -95,8 +102,46 @@ def test_entrenar_modelos_con_cv_de_profundidad() -> None:
 
     assert set(modelos) == {"regresion_logistica", "arbol"}
     assert modelos["regresion_logistica"].class_weight == "balanced"
+    assert isinstance(modelos["arbol"].cv, TimeSeriesSplit)
+    assert modelos["arbol"].cv.gap == MAX_LAG_HORAS
     assert modelos["arbol"].best_params_["max_depth"] in [3, 4, 5, 6]
     assert set(np.unique(modelos["arbol"].predict(x_test_t))) <= {0, 1}
+
+
+def test_cv_temporal_respeta_orden_y_gap_solo_en_train() -> None:
+    train = _particion(120, semilla=1)
+    test = _particion(40, semilla=2, forzar_etiqueta=[0, 1] * 20)
+    x_train_t, _ = ajustar_transformacion(train, test)
+    _, y_train = separar_xy(train)
+
+    modelos = entrenar_modelos(x_train_t, y_train)
+    cv = modelos["arbol"].cv
+    assert isinstance(cv, TimeSeriesSplit)
+    for idx_tr, idx_va in cv.split(x_train_t, y_train):
+        assert idx_tr.max() + MAX_LAG_HORAS < idx_va.min()
+        assert idx_va.max() < len(train)
+
+
+def test_entrenar_modelos_permite_comparar_con_stratified_kfold() -> None:
+    train = _particion(120, semilla=1)
+    test = _particion(40, semilla=2, forzar_etiqueta=[0, 1] * 20)
+    x_train_t, _ = ajustar_transformacion(train, test)
+    _, y_train = separar_xy(train)
+
+    modelos = entrenar_modelos(x_train_t, y_train, estrategia_cv=EstrategiaCV.ESTRATIFICADA)
+    assert isinstance(modelos["arbol"].cv, StratifiedKFold)
+    assert modelos["arbol"].best_params_["max_depth"] in [3, 4, 5, 6]
+
+
+def test_entrenar_modelos_rechaza_pliego_sin_positivos() -> None:
+    etiquetas_sin_positivos_al_inicio = [0] * 30 + [0, 1] * 45
+    train = _particion(120, semilla=1, forzar_etiqueta=etiquetas_sin_positivos_al_inicio)
+    test = _particion(40, semilla=2, forzar_etiqueta=[0, 1] * 20)
+    x_train_t, _ = ajustar_transformacion(train, test)
+    _, y_train = separar_xy(train)
+
+    with pytest.raises(PliegoSinClasesSuficientesError, match="Pliego"):
+        entrenar_modelos(x_train_t, y_train)
 
 
 def test_predecir_particion_devuelve_tabla_y_predicciones() -> None:

@@ -32,3 +32,7 @@ class SinDiagnosticosError(ErrorMedioambiente):
 
 class ProporcionInvalidaError(ErrorMedioambiente):
     """La proporción de train no está en el intervalo abierto (0, 1)."""
+
+
+class PliegoSinClasesSuficientesError(ErrorMedioambiente):
+    """Un pliego temporal no tiene suficientes positivos o carece de ambas clases."""

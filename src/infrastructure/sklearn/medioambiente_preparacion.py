@@ -13,6 +13,7 @@ from src.domain.medioambiente.value_objects import (
     COLUMNA_ETIQUETA,
     COLUMNAS_FEATURES,
     COLUMNAS_METEO,
+    LAGS_METEO,
     UMBRAL_EPISODIO_MG_M3,
 )
 from src.infrastructure.settings.logger import logger
@@ -65,8 +66,8 @@ def construir_features(df: pd.DataFrame) -> pd.DataFrame:
     rejilla = meteo.reindex(pd.date_range(meteo.index.min(), meteo.index.max(), freq="h"))
     lags = pd.DataFrame(index=rejilla.index)
     for columna in COLUMNAS_METEO:
-        lags[f"{columna}_t1"] = rejilla[columna].shift(1)
-        lags[f"{columna}_t2"] = rejilla[columna].shift(2)
+        for lag in LAGS_METEO:
+            lags[f"{columna}_t{lag}"] = rejilla[columna].shift(lag)
     lags["hora"] = lags.index.hour
     lags["dia_semana"] = lags.index.dayofweek
     lags["mes"] = lags.index.month
