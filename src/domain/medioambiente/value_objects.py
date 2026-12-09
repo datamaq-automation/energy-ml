@@ -10,10 +10,12 @@ COLUMNA_ETIQUETA = "episodio"
 UMBRAL_EPISODIO_MG_M3 = 2.5  # Umbral pedagógico (mg/m³), no normativo.
 
 COLUMNAS_METEO = ("T", "RH", "AH")
+LAGS_METEO = (1, 2)
+MAX_LAG_HORAS = max(LAGS_METEO)
 COLUMNAS_CALENDARIO = ("hora", "dia_semana", "mes")
 # Features conocidas ANTES de la hora a predecir: meteo en t-1/t-2 (por reloj) + calendario.
 # Lista (no tuple) para poder indexar: df[COLUMNAS_FEATURES].
-COLUMNAS_FEATURES: list[str] = [f"{c}_t{lag}" for c in COLUMNAS_METEO for lag in (1, 2)] + list(
+COLUMNAS_FEATURES: list[str] = [f"{c}_t{lag}" for c in COLUMNAS_METEO for lag in LAGS_METEO] + list(
     COLUMNAS_CALENDARIO
 )
 # Nunca pueden entrar como entrada: salen de la misma hora o generan la etiqueta.
@@ -37,6 +39,8 @@ K_MIN = 2
 K_MAX = 6
 SEMILLA = 42
 PROFUNDIDADES_ARBOL = [3, 4, 5, 6]
+N_SPLITS_CV = 5
+MIN_POSITIVOS_PLIEGO = 1
 PROPORCION_TRAIN = 0.8
 UMBRAL_CAMBIO = 0.5  # desviación estándar de la media de train (tamaño de efecto)
 
@@ -46,6 +50,13 @@ class Particion(str, Enum):
 
     ALEATORIA = "aleatorio"
     TEMPORAL = "temporal"
+
+
+class EstrategiaCV(str, Enum):
+    """Estrategia de validación cruzada interna sobre train para elegir max_depth."""
+
+    TEMPORAL = "temporal"
+    ESTRATIFICADA = "estratificada"
 
 
 @dataclass(frozen=True)
