@@ -22,18 +22,19 @@ Con umbral 0,5. La línea base tiene 96,6 % de accuracy y no detecta ninguna fal
 | Modelo | Costo con umbral 0,5 | Umbral óptimo | Costo óptimo | Fallas no detectadas | Falsas alarmas |
 |---|---|---|---|---|---|
 | Línea base | 6800 | n/a | 6800 | 68 | 0 |
-| Regresión logística | 4590 | 0,69 | 3220 | 17 | 152 |
-| Bosque aleatorio | 2580 | 0,24 | 1650 | 9 | 75 |
+| Regresión logística | 4460 | 0,76 | 3610 | 26 | 101 |
+| Bosque aleatorio | 2950 | 0,24 | 1790 | 10 | 79 |
 
 ## Alerta recomendada
-Usar el **bosque aleatorio** y activar la alerta cuando la probabilidad de falla supere **24 %**. Con ese umbral detecta 59 de 68 fallas (recall 0,87), con 75 revisiones innecesarias. El costo esperado baja de 6800 a 1650 (un 76 % menos). El umbral no es 0,5 porque perder una falla cuesta diez veces más que una revisión de más.
+Usar el **bosque aleatorio** y activar la alerta cuando la probabilidad de falla supere **24 %**. Con ese umbral detecta 58 de 68 fallas (recall 0,85), con 79 revisiones innecesarias. El costo esperado baja de 6800 a 1790 (un 74 % menos). El umbral se eligió en un conjunto de validación (25 % del train) y el costo se midió en test. El umbral no es 0,5 porque perder una falla cuesta diez veces más que una revisión de más.
 
 ## Tarea A: grupos de máquinas
 Con k=3 (codo suave y silueta máxima, 0,26) aparecen tres grupos: máquinas con ambiente más caliente (5 % de fallas), con ambiente más fresco (2 %) y de alta velocidad con bajo torque (2 %). La silueta es baja: la estructura de grupos es débil. El grupo caliente merece vigilancia, pero la alerta operativa la da el modelo supervisado.
 
 ## Limitaciones
 - Los costos (100 y 10) son un supuesto inventado; con otros costos cambia el umbral.
-- El umbral se eligió con los mismos datos de test con que se mide el costo, así que 1650 es optimista. Lo correcto sería elegirlo con validación aparte.
+- El umbral se eligió en validación, no en test, pero esa validación tiene unas 68 fallas, así que el umbral puede variar con otro split.
+- Los modelos de la Tarea C se entrenan con el 75 % del train; por eso su costo con umbral 0,5 no coincide con la matriz de la Tarea B, que usa el 100 %.
 - Hay solo 68 fallas en test: las métricas varían bastante con otro split.
 - El dataset es sintético y el split es aleatorio, no temporal, porque no hay orden en el tiempo.
 - No se estudió qué variables pesan más ni se predijo el modo de falla.

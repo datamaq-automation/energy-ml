@@ -78,7 +78,7 @@ class ModelMetrics:
 
 @dataclass(frozen=True)
 class CostResult:
-    """Costo con el umbral 0,5 y con el umbral que minimiza el costo total."""
+    """Costo en test con el umbral 0,5 y con el umbral elegido en validación."""
 
     cost_at_default: float
     best_threshold: float | None

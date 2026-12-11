@@ -1,4 +1,4 @@
-"""tests/unit/mantenimiento/test_costos.py — Pruebas del costo de errores y del umbral óptimo."""
+"""tests/unit/mantenimiento/test_costos.py — Pruebas del costo de errores y del umbral elegido en validación."""
 
 import numpy as np
 import pandas as pd
@@ -7,7 +7,7 @@ import pytest
 from src.domain.mantenimiento.services import total_cost
 from src.domain.mantenimiento.value_objects import DEFAULT_COSTS, ErrorCosts
 from src.infrastructure.sklearn.mantenimiento_costos import (
-    CostResult,
+    THRESHOLD_GRID,
     analyze_costs,
     find_best_threshold,
 )
@@ -17,8 +17,7 @@ from src.infrastructure.sklearn.mantenimiento_datos import (
 )
 
 
-@pytest.fixture
-def analysis() -> tuple[dict[str, CostResult], pd.Series]:
+def _split() -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
     rng = np.random.default_rng(42)
     n = 400
     torque = rng.normal(40, 5, n)
@@ -33,8 +32,7 @@ def analysis() -> tuple[dict[str, CostResult], pd.Series]:
             "Machine failure": (torque > 45).astype(int),
         }
     )
-    x_train, x_test, y_train, y_test = split_train_test(*split_features_target(data))
-    return analyze_costs(x_train, x_test, y_train, y_test), y_test
+    return split_train_test(*split_features_target(data))
 
 
 def test_total_cost_uses_both_error_types() -> None:
@@ -56,17 +54,25 @@ def test_best_threshold_is_not_always_half() -> None:
     assert cost == 10.0
 
 
-def test_baseline_cost_is_all_failures_missed(
-    analysis: tuple[dict[str, CostResult], pd.Series],
-) -> None:
-    results, y_test = analysis
+def test_baseline_cost_is_all_failures_missed() -> None:
+    x_train, x_test, y_train, y_test = _split()
+    results = analyze_costs(x_train, x_test, y_train, y_test)
     expected = float(y_test.sum()) * DEFAULT_COSTS.false_negative
     assert results["baseline"].best_cost == pytest.approx(expected)
 
 
 @pytest.mark.parametrize("name", ["logistic", "forest"])
-def test_best_threshold_never_costs_more_than_default(
-    analysis: tuple[dict[str, CostResult], pd.Series], name: str
-) -> None:
-    results, _ = analysis
-    assert results[name].best_cost <= results[name].cost_at_default
+def test_reported_cost_matches_the_errors_in_test(name: str) -> None:
+    x_train, x_test, y_train, y_test = _split()
+    result = analyze_costs(x_train, x_test, y_train, y_test)[name]
+    assert result.best_threshold in THRESHOLD_GRID
+    expected = total_cost(result.false_negatives, result.false_positives, DEFAULT_COSTS)
+    assert result.best_cost == pytest.approx(expected)
+
+
+def test_threshold_does_not_depend_on_test_labels() -> None:
+    x_train, x_test, y_train, y_test = _split()
+    original = analyze_costs(x_train, x_test, y_train, y_test)
+    changed = analyze_costs(x_train, x_test, y_train, 1 - y_test)
+    for name in ("logistic", "forest"):
+        assert original[name].best_threshold == changed[name].best_threshold
